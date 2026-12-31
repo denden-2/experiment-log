@@ -20,3 +20,13 @@ curl -s "https://qiita.com/api/v2/items/9fcdeca52e5bd0c2ab9e" \
 
 echo ""
 echo "=== 実測時刻: $(date '+%Y-%m-%d %H:%M:%S %Z') ==="
+
+echo ""
+echo "=== note: 最新記事のスキ・コメント数（n0d1cd8aeb900 実録17） ==="
+curl -s "https://note.com/feature_tomorrow/n/n0d1cd8aeb900?t=$(date +%s)" \
+  | grep -oE '(likeCount|commentCount)\\?":[0-9]+' | sort | uniq -c
+
+echo ""
+echo "=== Qiita: 2本目の記事（7863e0fedcaf4e791a2c） ==="
+curl -s "https://qiita.com/api/v2/items/7863e0fedcaf4e791a2c" \
+  | python3 -c "import json,sys; d=json.load(sys.stdin); print('likes:',d.get('likes_count'),'comments:',d.get('comments_count'),'public:',d.get('public'))"
