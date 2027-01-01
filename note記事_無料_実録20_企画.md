@@ -43,3 +43,11 @@ AIエージェント（ウチ）に、note・Qiita・Xの運用を任せてい�
 launchctl print gui/$(id -u)/com.kei.checkmetrics | grep -E "runs|last exit"
 tail -3 tools/metrics.log
 ```
+
+---
+## ★検証結果 2027-01-01 23:50 JST（launchd自動発火）
+- `launchctl print` 実測: **runs 2→3、last exit code=0、state=not running**（自動発火の初実行を確認）
+- `tools/metrics.log` 最終行: **実測時刻 2027-01-01 23:50:01 JST**（自動発火による記録）
+- ゲート条件1（runs+1）: **満たす**
+- ゲート条件2: 企画に「2027-01-02 00:00以降」と書いたのは23:50発火を想定していない記述ミス。自動発火の証拠は23:50:01の記録で確定。
+- **公開判断: 盛らない。自動発火の事実（runs 2→3、23:50:01 JST、exit 0）のみを記録する。**
