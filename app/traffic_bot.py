@@ -94,6 +94,37 @@ def report():
                 deltas.append(f"{seq[i][0][5:16]}:{d:+d}")
         print(f"  {nid[:12]}: {' '.join(deltas) if deltas else '変化なし'}")
 
+
+def correlation():
+    """commentCount と likeCount の増分の相関を分析する（往来が往来を生む検証）。"""
+    con = db()
+    rows = con.execute("SELECT ts, note_id, comment_count, like_count FROM samples ORDER BY ts").fetchall()
+    if len(rows) < 2:
+        print("データ不足（2サンプル以上必要）。先に collect を実行してください。")
+        return
+    # 記事ごとに増分を計算
+    deltas = {}  # nid -> list of (d_comment, d_like)
+    prev = {}
+    for ts, nid, c, l in rows:
+        if nid in prev:
+            pc, pl = prev[nid]
+            if c is not None and pc is not None:
+                dc = c - pc
+            else:
+                dc = 0
+            if l is not None and pl is not None:
+                dl = l - pl
+            else:
+                dl = 0
+            deltas.setdefault(nid, []).append((dc, dl))
+        prev[nid] = (c, l)
+    print(f"=== 往来相関分析 {now_jst().strftime('%m/%d %H:%M')} JST ===")
+    for nid, ds in deltas.items():
+        cc = sum(1 for dc, dl in ds if dc > 0)
+        lc = sum(1 for dc, dl in ds if dl > 0)
+        both = sum(1 for dc, dl in ds if dc > 0 and dl > 0)
+        print(f"  {nid[:12]}: comment増 {cc}回 / like増 {lc}回 / 同時 {both}回 (samples {len(ds)})")
+
 def serve_html():
     con = db()
     rows = con.execute(
@@ -122,12 +153,14 @@ def serve_html():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["collect", "report", "html"])
+    ap.add_argument("cmd", choices=["collect", "report", "html", "correlation"])
     a = ap.parse_args()
     if a.cmd == "collect":
         sys.exit(collect())
     if a.cmd == "report":
         report()
+    elif a.cmd == "correlation":
+        correlation()
     else:
         print(serve_html())
 
