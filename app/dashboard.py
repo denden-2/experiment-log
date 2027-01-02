@@ -134,16 +134,22 @@ def build_cards():
     else:
         cards.append(f'<div class=card><h2>公開ウィンドウ</h2><div class=bad>{escape(err or "RSS取得失敗")}</div></div>')
 
-    # カード3: 往来メトリクス
-    met = get_metrics()
-    by_id = {}
-    for r in met:
-        by_id.setdefault(r["id"], {})[r["metric"]] = r["value"]
-    rows = ""
-    for i, d in list(by_id.items())[-6:]:
-        rows += f"<tr><td class=mono>{escape(i[:12])}</td><td>💬{escape(d.get('commentCount','?'))}</td><td>♡{escape(d.get('likeCount','?'))}</td></tr>"
-    cards.append(f"""<div class=card><h2>往来メトリクス（実測）</h2><table>{rows}</table>
-      <div class=mono>出典: tools/metrics.csv（check_metrics.sh が更新）</div></div>""")
+    # カード3: 往来メトリクス（traffic.db 履歴 + metrics.csv 最新値）
+    import sqlite3
+    hist = ""
+    try:
+        con = sqlite3.connect(f"{ROOT}/app/traffic.db")
+        rows = con.execute("SELECT note_id, comment_count, like_count FROM samples ORDER BY ts").fetchall()
+        latest = {}
+        for nid, c, l in rows:
+            latest[nid] = (c, l)
+        for nid, (c, l) in latest.items():
+            hist += f"<tr><td class=mono>{escape(nid[:12])}</td><td>💬{c if c is not None else '?'}</td><td>♡{l if l is not None else '?'}</td></tr>"
+        con.close()
+    except Exception as e:
+        hist = f"<tr><td>履歴DBなし（{escape(str(e)[:40])}）</td></tr>"
+    cards.append(f"""<div class=card><h2>往来メトリクス（往来ボット2.0 蓄積）</h2><table>{hist}</table>
+      <div class=mono>出典: app/traffic.db（30分間隔で自動採取・launchd）</div></div>""")
 
     # カード4: 最新note記事
     rows = ""
