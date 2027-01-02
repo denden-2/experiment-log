@@ -225,3 +225,23 @@ git add -A && git commit -m "..." && git push
 ### launchd 追加の时候
 - check_comments.sh も launchd で定期実行するのが自然（10分間隔）
 - 実行例: StartInterval=600 + StandardOutPath=metrics.log
+
+---
+
+## Lesson 10: 検知の「状態」を分けて持つ（2027-01-02 21:30 実録）
+
+### 今天的成果
+- 往来検知を2階層に分離した（RSS記事増減 /スキ・コメント増減）
+- 各層は独立した state ファイルを持つ:
+  - last_seen_state.txt（RSS の pubDate/title）
+  - last_seen_comments.txt（likeCount/commentCount の列）
+- 分離の利点: 片方の異常（例: RSSだけ更新）がもう片方の state を汚さない
+
+### 学び: state 分離の原則
+- 検出対象ごとに「前回何を見たか」を別ファイルで持つと、混合状態にしない
+- 混合状態（1ファイルに複数種類の値）は比較が曖昧になり、誤検知・見逃しの原因
+- 各 state はローカル（tools/）に置き、git 管理外にするのが自然（一時的な観測結果）
+
+### 次の課題（保留）
+- 検知結果を「通知」する仕組み（例: X告知 or note公開のトリガー）
+- 現状は「検知してログ/コミットする」まで。往来変化→自動投稿のリンクはユーザー指示待ち
