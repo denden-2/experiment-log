@@ -151,6 +151,38 @@ def build_cards():
     cards.append(f"""<div class=card><h2>往来メトリクス（往来ボット2.0 蓄積）</h2><table>{hist}</table>
       <div class=mono>出典: app/traffic.db（30分間隔で自動採取・launchd）</div></div>""")
 
+    # カード3.5: 往来相関チャート（commentCount 時系列・SVG）
+    try:
+        con = sqlite3.connect(f"{ROOT}/app/traffic.db")
+        pts = con.execute("SELECT ts, note_id, comment_count, like_count FROM samples ORDER BY ts").fetchall()
+        con.close()
+        # 記事ごとに commentCount の最大値を時系列でプロット
+        series = {}
+        for ts, nid, c, l in pts:
+            if c is None:
+                continue
+            series.setdefault(nid, []).append((ts, c))
+        svg = ""
+        W, H = 300, 100
+        colors = ["#58a6ff", "#3fb950", "#d29922", "#f85149"]
+        allv = [v for nid in series for _, v in series[nid]]
+        maxv = max(allv) if allv else 1
+        for k, nid in enumerate(sorted(series)):
+            pts2 = series[nid]
+            xs = [i * (W - 40) / max(1, len(pts2) - 1) + 30 for i in range(len(pts2))]
+            ys = [H - 20 - (v / maxv) * (H - 40) for _, v in pts2]
+            color = colors[k % len(colors)]
+            path = " ".join(f"{'M' if i == 0 else 'L'}{x:.0f},{y:.0f}" for i, (x, y) in enumerate(zip(xs, ys)))
+            svg += f'<path d="{path}" fill=none stroke="{color}" stroke-width=2/>'
+            svg += f'<circle cx="{xs[-1]:.0f}" cy="{ys[-1]:.0f}" r=3 fill="{color}"/>'
+        if not svg:
+            svg = '<text x=10 y=50 fill="#8b949e" font-size=12>データ蓄積待ち</text>'
+        cards.append(f"""<div class=card><h2>往来相関チャート（commentCount 時系列）</h2>
+          <svg width={W} height={H} viewBox="0 0 {W} {H}" style="background:#0d1117;border:1px solid #21262d;border-radius:6px">{svg}</svg>
+          <div class=mono>{len(series)}記事 ・ 最大 {maxv} ・ 30分間隔でpoints追加</div></div>""")
+    except Exception as e:
+        cards.append(f'<div class=card><h2>往来相関チャート</h2><div class=mono>{escape(str(e)[:60])}</div></div>')
+
     # カード4: 最新note記事
     rows = ""
     for n in notes[:8]:
