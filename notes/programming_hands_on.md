@@ -164,3 +164,22 @@ git add -A && git commit -m "..." && git push
 - 無変化のログは追記しない（または daily summary にまとめる）
 - 「記事を書く＋往来監視」の波のない毎日だけでなく、
   Lesson 1〜5 の学習・実験・失敗を記事に混ぜる（ユーザーの「面白い記事」要件）
+
+---
+
+## Lesson 7: 再発監視スクリプトの設計（2027-01-02 21:18 実録）
+
+### 今天的成果
+- tools/check_compact.sh を新規作成（compact死の再発監視）
+- 設計: 異常時のみ出力して exit 1、無異常なら完全沈黙（exit 0・出力なし）
+  → launchd に組み込んでもログが「無変化合戦」で埋まらない（Lesson 6 の設計ルールと一貫）
+- 実測: 直近8セッションで invalid_request_error なしを確認
+
+### 学び: 「沈黙がデフォルト」の監視
+- 監視スクリプトは「変化/異常があったら喋る、平常時は黙る」が原則
+- check_metrics.sh（往来検知）は report 型（常に出力）、check_compact.sh は alarm 型（異常のみ出力）
+  という2種類の監視パターンの使い分けを覚える
+
+### 次回やること
+- [ ] launchd に check_compact.sh を追加（check_metrics.sh とは別に）
+- [ ] python3 で metrics.log を集計してグラフ化

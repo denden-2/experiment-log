@@ -29,3 +29,6 @@
   likeCount の値をそのまま記事化せず、AX/ログイン状態での再確認を併用すること。
 
 === 実測時刻: 2027-01-02 20:40:05 JST ===
+
+=== compact死再発監視（check_compact.sh）21:18 実測 ===
+  異常なし（直近8セッションに invalid_request_error なし、exit 0）
