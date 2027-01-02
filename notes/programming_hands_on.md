@@ -202,3 +202,26 @@ git add -A && git commit -m "..." && git push
 ### 注意点
 - metrics.log は launchd（23:50）と手動実行で追記されるため、ブロック数が日によって増減する
 - summarize_metrics.py の結果は「過去の実測」であり、リアルタイムではない点に注意
+
+---
+
+## Lesson 9: 往来検知の「2階層」検出（2027-01-02 21:40 実録）
+
+### 今天的気づき（実測で確定）
+- 往来検知v2（check_metrics.sh）のRSS差分は「記事の増減」しか検知できない
+- コメント/スキの増減は likeCount/commentCount の HTML 埋め込み値でしか追えない
+  → 2階層の検出構造が必要: ①記事増減（RSS） ②往来増減（likeCount/commentCount）
+
+### 成果: tools/check_comments.sh（alarm型）
+- likeCount/commentCount の state（last_seen_comments.txt）と比較
+- 変化時のみ出力、無変化なら完全沈黙（exit 0・出力なし）
+- 実測: commentCount 5→7 の変化を検知（実録21）→ ユーザー不在でも検知可能に
+
+### 学び: 「検知対象の特性に合わせた state 設計」
+- RSS: pubDate と title の2フィールドで新着を判定（check_metrics.sh）
+- like/comment: 数値列全体を state として比較（check_comments.sh）
+- どちらも state ファイルは tools/ に置き、git 管理外（ローカル状態）
+
+### launchd 追加の时候
+- check_comments.sh も launchd で定期実行するのが自然（10分間隔）
+- 実行例: StartInterval=600 + StandardOutPath=metrics.log
