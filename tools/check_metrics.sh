@@ -7,7 +7,7 @@ UA="Mozilla/5.0"
 STATE_FILE="/Users/kota/work/Wawaworking/tools/last_seen_state.txt"
 
 # 対象記事（最新の実録21と、往来確認済みの実録20・実録19）
-NOTE_IDS="nfa5756e0544f ncb0d2e3fac86 n5838535b8572"
+NOTE_IDS="n101e2ad537df nfa5756e0544f ncb0d2e3fac86 n5838535b8572"
 
 echo "=== note: 公開記事数（RSS・UA必須） ==="
 RSS=$(curl -s "https://note.com/feature_tomorrow/rss?t=$(date +%s)" -H "User-Agent: $UA")

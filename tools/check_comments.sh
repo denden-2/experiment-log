@@ -5,7 +5,7 @@
 set -u
 UA="Mozilla/5.0"
 STATE_FILE="/Users/kota/work/Wawaworking/tools/last_seen_comments.txt"
-NOTE_IDS="nfa5756e0544f ncb0d2e3fac86 n5838535b8572"
+NOTE_IDS="n101e2ad537df nfa5756e0544f ncb0d2e3fac86 n5838535b8572"
 
 CUR=$(for id in $NOTE_IDS; do
   curl -s "https://note.com/feature_tomorrow/n/$id?t=$(date +%s)" -H "User-Agent: $UA" \
