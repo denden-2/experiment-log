@@ -38,7 +38,10 @@ def fetch(url, timeout=15):
 
 def collect():
     """check_comments.sh と同じ note ペページから likeCount/commentCount を直接採取してDBへ。"""
-    note_ids = ["n101e2ad537df", "nfa5756e0544f", "ncb0d2e3fac86", "n5838535b8572"]
+    # RSS から最新記事IDを動的抽出＋既存監視IDを併合（全20本追跡）
+    note_ids = list(dict.fromkeys(
+        re.findall(r'feature_tomorrow/n/(n[0-9a-f]+)', fetch("https://note.com/feature_tomorrow/rss?t=%d" % int(time.time())))
+        + ["n101e2ad537df", "nfa5756e0544f", "ncb0d2e3fac86", "n5838535b8572"]))
     con = db()
     ts = now_jst().strftime("%Y-%m-%d %H:%M:%S")
     n = 0
