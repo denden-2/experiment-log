@@ -2,7 +2,7 @@
 """実験ダッシュボード — Wawaworking の実験全体を1画面で可視化する（依存0・stdlibのみ）。
 起動: python3 app/dashboard.py  →  http://localhost:8765
 データは each request で live 取得（RSS・metrics.csv・学習ログ・git log）。"""
-import http.server, json, re, subprocess, urllib.request, urllib.parse
+import http.server, os, json, re, subprocess, urllib.request, urllib.parse
 from datetime import datetime, timedelta, timezone
 from html import escape
 
@@ -189,6 +189,17 @@ def build_cards():
         dt = n["dt"].strftime("%m/%d %H:%M") if n["dt"] else "?"
         rows += f'<tr><td class=mono>{dt}</td><td><a href="{n["url"]}" target=_blank>{n["title"][:36]}</a></td></tr>'
     cards.append(f"""<div class=card><h2>note記事（最新{min(len(notes),8)}本 / 全{len(notes)}本）</h2><table>{rows}</table></div>""")
+
+    # カード0.5: こくんのゲーム箱（息抜き用・stdlibのみ）
+    import glob as _glob
+    game_files = sorted(_glob.glob(os.path.join(ROOT, "games", "*.py")))
+    grows = "".join(
+        f"<tr><td class=mono>{escape(os.path.basename(g))}</td>"
+        f"<td>python3 {escape(os.path.relpath(g, ROOT))}</td></tr>"
+        for g in game_files)
+    cards.append(f"""<div class=card><h2>こくんのゲーム箱（息抜き）</h2>
+      <table><tr><th>ゲーム</th><th>起動コマンド</th></tr>{grows}</table>
+      <div class=mono>依存0・Python stdlib only。学習と息抜きの両立</div></div>""")
 
     # カード5: 学習ログ
     logs = get_learning()
