@@ -252,3 +252,10 @@ git add -A && git commit -m "..." && git push
 - 実録22公開（18:56）から24h後の 1/3 18:57 に発火予定（手動確認不要）
 - 往来検知が3階層に: ①RSS記事増減 ②スキ/コメント増減 ③公開ウィンドウ
 - stateファイル不要（pubDateから毎回計算・冪等）
+
+## Lesson 12: 時系列分析の基盤（metrics.log 追記ラッパー・2027-01-02 21:40 実録）
+- tools/log_metrics.sh を新規作成: check_metrics.sh の出力を >> で追記
+- 実測時刻のヘッダーも追記（時系列分析の境界線）
+- metrics.log: 34行→68行に増加（追記成功）
+- export_metrics_csv.py で CSV 化（12行→24行に増加）
+- 往来検知の履歴分析が可能に（次ターン以降）

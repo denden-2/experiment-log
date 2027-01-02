@@ -1,0 +1,28 @@
+timestamp,source,id,metric,value
+,note,nfa5756e0544f,commentCount,5
+,note,nfa5756e0544f,likeCount,9
+,note,ncb0d2e3fac86,commentCount,0
+,note,ncb0d2e3fac86,likeCount,1
+,note,n5838535b8572,commentCount,0
+,note,n5838535b8572,likeCount,8
+,qiita,52e5bd0c2ab9e,likes,0
+,qiita,52e5bd0c2ab9e,comments,0
+,qiita,edcaf4e791a2c,likes,2
+,qiita,edcaf4e791a2c,comments,2
+,qiita,bead0ea83e923,likes,0
+,qiita,bead0ea83e923,comments,0
+2027-01-02 20:40:05,rss,note_total,items,20
+2027-01-02 20:40:05,note,n5838535b8572,commentCount,0
+2027-01-02 20:40:05,note,n5838535b8572,likeCount,2
+2027-01-02 20:40:05,note,n5838535b8572,commentCount,7
+2027-01-02 20:40:05,note,n5838535b8572,likeCount,9
+2027-01-02 20:40:05,note,n5838535b8572,commentCount,0
+2027-01-02 20:40:05,note,n5838535b8572,likeCount,1
+2027-01-02 20:40:05,note,n5838535b8572,commentCount,0
+2027-01-02 20:40:05,note,n5838535b8572,likeCount,8
+2027-01-02 20:40:05,qiita,52e5bd0c2ab9e,likes,0
+2027-01-02 20:40:05,qiita,52e5bd0c2ab9e,comments,0
+2027-01-02 20:40:05,qiita,edcaf4e791a2c,likes,2
+2027-01-02 20:40:05,qiita,edcaf4e791a2c,comments,2
+2027-01-02 20:40:05,qiita,bead0ea83e923,likes,0
+2027-01-02 20:40:05,qiita,bead0ea83e923,comments,0

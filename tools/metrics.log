@@ -32,3 +32,37 @@
 
 === compact死再発監視（check_compact.sh）21:18 実測 ===
   異常なし（直近8セッションに invalid_request_error なし、exit 0）
+=== note: 公開記事数（RSS・UA必須） ===
+記事数: 20
+
+=== 往来検知: RSS 最新エントリ（前回stateと比較） ===
+最新: Sat, 02 Jan 2027 18:56:58 +0900 / AIエージェントに「稼げ」と命じて7日。売上0円。でも、夜中にAIが2回「死にました」
+前回: Sat, 02 Jan 2027 18:56:58 +0900
+>>> 変化なし（state据え置き）
+
+=== note: スキ・コメント数（likeCount は参考値） ===
+  n101e2ad537df:
+       3 commentCount\":0
+       1 likeCount\":2
+  nfa5756e0544f:
+       3 commentCount\":7
+       1 likeCount\":9
+  ncb0d2e3fac86:
+       3 commentCount\":0
+       1 likeCount\":1
+  n5838535b8572:
+       3 commentCount\":0
+       1 likeCount\":8
+
+=== Qiita: 記事反応数（API） ===
+  9fcdeca52e5bd0c2ab9e: likes 0 comments 0
+  7863e0fedcaf4e791a2c: likes 2 comments 2
+  72308dbbead0ea83e923: likes 0 comments 0
+
+=== 注記 ===
+  note の likeCount は匿名取得では実数と一致しない場合がある（AX/ログインでの再確認を併用）
+  Qiita は短間隔で叩くと 429 rate limit（24h窗口）→ 監視間隔は10分以上推奨
+
+=== 実測時刻: 2027-01-02 21:40:25 JST ===
+=== 実測時刻: 2027-01-02 21:40:25 JST ===
+
