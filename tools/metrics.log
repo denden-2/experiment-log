@@ -100,3 +100,5 @@
 === 実測時刻: 2027-01-02 22:02:47 JST ===
 === 実測時刻: 2027-01-02 22:02:47 JST ===
 
+>>> 往来変化（スキ/コメント数）を検知:
+3:commentCount\":0 1:likeCount\":2  <- n101e2ad537df3:commentCount\":8 1:likeCount\":9  <- nfa5756e0544f3:commentCount\":0 1:likeCount\":1  <- ncb0d2e3fac863:commentCount\":0 1:likeCount\":8  <- n5838535b8572
