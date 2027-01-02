@@ -183,3 +183,22 @@ git add -A && git commit -m "..." && git push
 ### 次回やること
 - [ ] launchd に check_compact.sh を追加（check_metrics.sh とは別に）
 - [ ] python3 で metrics.log を集計してグラフ化
+
+---
+
+## Lesson 8: レポート型 vs アラーム型の監視スクリプト（2027-01-02 21:22 実録）
+
+### 今天的成果
+- tools/summarize_metrics.py を新規作成（metrics.log の集計・テキストグラフ化）
+- レポート型: 常にサマリーを出力（往来の「今どこまで」を見せる）
+- アラーム型: 異常時のみ出力（check_compact.sh）→ launchd のログを汚さない
+- 2種類の監視パターンの使い分けを実装で理解した
+
+### 学び: 出力形式の設計
+- 時系列の値は「ブロック毎の最大値」で代表させると簡潔にグラフ化できる
+- ASCII グラフ（#・-）はファイルにそのまま残せず、ターミナル出力専用
+  → 将来は CSV に書き出して gnuplot 等の外部ツールと組み合わせるのが定石
+
+### 注意点
+- metrics.log は launchd（23:50）と手動実行で追記されるため、ブロック数が日によって増減する
+- summarize_metrics.py の結果は「過去の実測」であり、リアルタイムではない点に注意
