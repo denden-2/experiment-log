@@ -5,8 +5,8 @@
 set -u
 UA="Mozilla/5.0"
 
-# 対象記事（最新の実録20と、往来確認済みの実録19）
-NOTE_IDS="ncb0d2e3fac86 n5838535b8572"
+# 対象記事（最新の実録21と、往来確認済みの実録20・実録19）
+NOTE_IDS="nfa5756e0544f ncb0d2e3fac86 n5838535b8572"
 
 for note_id in $NOTE_IDS; do
   echo "=== note: ${note_id} のスキ・コメント数 ==="
