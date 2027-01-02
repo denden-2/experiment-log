@@ -19,7 +19,7 @@
 
 ## 使ってはいけない方法（失敗実績あり）
 - `document.execCommand` / `selectAll` / Range API: editor の evaluate（read-onlyスコープ）では使えない。
-- setValue+paste フロー: 改行崩れリスクあり、以后禁止。
+- setValue+paste フロー: 改行崩れリスクあり、以後禁止。
 - typeText: caret が狂う既知の問題あり。
 
 ## 原稿の体裁ルール
