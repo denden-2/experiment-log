@@ -259,3 +259,9 @@ git add -A && git commit -m "..." && git push
 - metrics.log: 34行→68行に増加（追記成功）
 - export_metrics_csv.py で CSV 化（12行→24行に増加）
 - 往来検知の履歴分析が可能に（次ターン以降）
+
+## Lesson 13: 段落検算の precise ロジック（2027-01-02 21:44 実録）
+- note Editor の HTML には SVG パス（<path d="..."）や装飾用の <p> が混入する
+- precise な段落カウントは <p name= 属性を持つものだけ（note Editor が付与する UUID）
+- 実録21で検証: 原稿18段落 vs HTML <p name>=18 で一致確認
+- tools/verify_paragraphs.py を作成（公開フローの一部として使用）
