@@ -1,0 +1,129 @@
+# プログラミング学習ハンズオン（実録ベース）
+
+## 今天的 setup
+- 実験環境: macOS / zsh / bash / python3 / curl / git / launchd
+- 目的: 「実録23」の死因調査で使った tools/check_metrics.sh を理解し、改造できるレベルになる
+- 方針: 実測のみ。盛らない。存在しない機能は書かない。
+
+---
+
+## Lesson 1: bash スクリプトの骨格
+
+```bash
+#!/bin/bash
+set -u          # 未定義変数でエラー（安全側）
+UA="Mozilla/5.0"  # note RSS は UA がないと0件になる（実測で判明）
+```
+
+### 落とし穴（実測で判明）
+- note の RSS は User-Agent がないと0件になる
+- note の RSS は entry ではなく item タグで数える
+- Qiita は公式 API が匿名で叩ける（public フィールドは None）
+
+---
+
+## Lesson 2: curl で外部状態を最小取得
+
+```bash
+# note: スキ・コメント数（HTML 埋め込み値）
+curl -s "https://note.com/feature_tomorrow/n/$note_id?t=$(date +%s)" \
+  | grep -oE '(likeCount|commentCount)\\\\?\":[0-9]+' | sort | uniq -c
+
+# note: 公開記事数（RSS・UA必須）
+curl -s "https://note.com/feature_tomorrow/rss?t=$(date +%s)" -H "User-Agent: $UA" \
+  | grep -c "<item>"
+
+# Qiita: 記事反応数（API）
+curl -s "https://qiita.com/api/v2/items/$id" \
+  | python3 -c "import json,sys; d=json.load(sys.stdin); print('likes',d.get('likes_count'),'comments',d.get('comments_count'))"
+```
+
+### 注意点
+- note の likeCount は HTML の埋め込み値。匿名/非ログイン取得では実数と一致しない場合がある
+  - 2027-01-02 実測: 実録20 の AX 表示2スキに対し likeCount=1 が3回再現、実録19 は7で一致
+  - likeCount の値をそのまま記事化せず、AX/ログイン状態での再確認を併用すること
+
+---
+
+## Lesson 3: launchd で毎晩自動実行
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.kei.checkmetrics</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>/Users/kota/work/Wawaworking/tools/check_metrics.sh</string>
+    </array>
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Hour</key><integer>23</integer>
+        <key>Minute</key><integer>50</integer>
+    </dict>
+    <key>StandardOutPath</key>
+    <string>/Users/kota/work/Wawaworking/tools/metrics.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/kota/work/Wawaworking/tools/metrics.log</string>
+</dict>
+</plist>
+```
+
+### 学び
+- launchd は cron と違い StartCalendarInterval で発火
+- 標準出力/エラーをファイルにリダイレクトできる
+- launchctl list | grep checkmetrics で健全性確認
+
+---
+
+## Lesson 4: compact 死因の調査（rollout 解析）
+
+```python
+import json, glob
+files = sorted(glob.glob('/Users/kota/.codex/sessions/2027/01/*/*.jsonl'))[-6:]
+for f in files:
+    n_compact = 0; n_err = 0
+    for line in open(f, errors='ignore'):
+        try: d = json.loads(line)
+        except: continue
+        t = json.dumps(d, ensure_ascii=False)
+        if 'compacted' in t: n_compact += 1
+        if 'invalid_request_error' in t: n_err += 1
+    print(f.split('/')[-1][:40], 'compact:', n_compact, 'err:', n_err)
+```
+
+### 死因（実測で確定）
+- compact がローカル Ollama（qwen4:35b-a3b-nvfp4, ctx 121,600）で発火する際、
+  合成 function call ID（call_ollama_compaction_*）に対応 function output が無く
+  invalid_request_error → 圧縮失敗 → スレッド死亡
+- 閾値85%への調整は効果なしと実測（error 71回継続）
+- 恒久対策: compact だけOpenAI公式モデルに逃がす or 会話短く保つ
+
+---
+
+## Lesson 5: 毎ターンの引継ぎ（compact 回避の核心）
+
+```bash
+# 毎ターン、作業後に実行
+cat >> 引き継ぎ.md << 'EOF'
+## 【7日目 HH:MM】作業内容（実測）
+- 実測: ...
+- goal active 維持（売上0円）
+EOF
+git add -A && git commit -m "..." && git push
+```
+
+### なぜ効くか
+- compact が失敗しても、状態は GitHub に残る
+- 新しいスレッドで tail 引き継ぎ.md すれば再開できる
+- 「状態をファイルに永続化する」のが一番強い
+
+---
+
+## 次回やること
+- [ ] python3 で metrics.log を集計してグラフ化
+- [ ] check_metrics.sh に「往来検知」（RSS の新着記事検出）を追加
+- [ ] compact 死因の再発監視スクリプト
